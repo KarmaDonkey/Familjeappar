@@ -1,0 +1,56 @@
+# Familjeappar – projektbeskrivning
+
+Klistra in den här filen som första meddelande när du startar en ny chatt om
+Familjeappar, så kan den fortsätta där förra slutade.
+
+## Vad det är
+
+Familjeappar är en startsida (PWA) för familjens appar, gjord så att min
+dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har två kort:
+
+- **Hushållsbudget** (Ledger): https://karmadonkey.github.io/Ledger/
+- **Shoppinglista**: https://karmadonkey.github.io/Shoppinglist/
+
+## Var den finns
+
+- Repo: `KarmaDonkey/Familjeappar` (publikt), gren `main`.
+- Live: https://karmadonkey.github.io/Familjeappar/ via GitHub Pages.
+- Versionen står längst ner på sidan (v1.3 när den här filen skrevs).
+
+## Filer
+
+- `index.html`: allt i en fil, vanilla HTML, CSS och JS. Ljust och mörkt tema
+  via CSS-variabler. Typsnitt Source Serif 4 och IBM Plex Sans. Kortfärger:
+  Ledger guld, Shoppinglista rosa.
+- `manifest.json`: PWA med `scope: "./"`, så appen gäller bara sin egen mapp.
+- `sw.js`: service worker.
+- `icons/`: 32, 180, 192 och 512 px. Ikonen är en teckning av en flicka med katt.
+- `README.md`, `PROJEKT.md` (den här filen).
+
+## Funktioner hittills
+
+- Två app-kort som länkar till Ledger och Shoppinglistan.
+- Knappen **"Dela Familjeappar"** visar och döljer en QR-kod med länken, så att
+  någon annan kan skanna den med sin iPhone och lägga appen på hemskärmen.
+  QR-biblioteket laddas från jsdelivr när knappen trycks.
+- Både Ledger och Shoppinglistan har en länk tillbaka ("← Familjeappar") till
+  startsidan.
+
+## Viktiga regler och saker att veta
+
+- **Fråga alltid innan du börjar bygga.** Förklara först, bygg när jag säger till.
+- Repot är publikt: inga nycklar eller hemligheter i koden.
+- **Om jag tar bort en hemskärmsikon på iPhone kan appens lokala data
+  försvinna.** Det gäller till exempel Ledgers personliga utgifter och
+  Shoppinglistans Personlig-lista. Varna mig och se till att jag har
+  säkerhetskopierat innan du föreslår något sådant, som att byta ikon och
+  lägga till appen på nytt.
+- Ikonbyte: tidigare förslag på ny ikon blev inte bra. Ändra inte ikonen utan
+  att jag uttryckligen ber om det.
+- Höj versionsnumret längst ner på sidan vid varje ändring.
+
+## Relaterade projekt (andra chattar)
+
+- **Shoppinglistan**, repo `KarmaDonkey/Shoppinglist`. Den har Supabase-synk,
+  streckkodsskanning och Alexa-butlern "Gustaf".
+- **Ledger**, repo `KarmaDonkey/Ledger`: hushållsbudgeten.
