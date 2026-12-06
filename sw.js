@@ -1,4 +1,4 @@
-var CACHE_NAME = 'familjeappar-v3';
+var CACHE_NAME = 'familjeappar-v4';
 var APP_SHELL = [
   './',
   './index.html',
