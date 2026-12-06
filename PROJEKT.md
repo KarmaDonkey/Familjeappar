@@ -16,13 +16,18 @@ dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har tre kort
 
 - Repo: `KarmaDonkey/Familjeappar` (publikt), gren `main`.
 - Live: https://karmadonkey.github.io/Familjeappar/ via GitHub Pages.
-- Versionen står längst ner på sidan (v1.4 när den här filen senast uppdaterades).
+- Versionen står längst ner på sidan (v1.5 när den här filen senast uppdaterades).
 
 ## Filer
 
 - `index.html`: allt i en fil, vanilla HTML, CSS och JS. Ljust och mörkt tema
-  via CSS-variabler. Typsnitt Source Serif 4 och IBM Plex Sans. Kortfärger:
-  Ledger guld, Shoppinglista rosa, Utomlands blågrön.
+  via CSS-variabler (följer telefonens inställning). Typsnitt IBM Plex Sans.
+  Sedan v1.5 har sidan en tecknad akvarellbakgrund i art nouveau-stil, ritad i
+  SVG direkt i filen: guldlinjer, jasmingrenar, gyllene älvor, en sjö med
+  glittrande ljusgata, dimmiga berg och en Buddha som mediterar på en sten.
+  Mörkt tema visar samma scen i kvällsljus med månsken på vattnet.
+  Apparna visas som enfärgade brickor med en stor emoji: Ledger guld (💰),
+  Shoppinglista rosa (🛒) och Utomlands blågrön (✈️, bred bricka).
 - `manifest.json`: PWA med `scope: "./"`, så appen gäller bara sin egen mapp.
 - `sw.js`: service worker.
 - `icons/`: 32, 180, 192 och 512 px. Ikonen är en teckning av en flicka med katt.
@@ -30,7 +35,7 @@ dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har tre kort
 
 ## Funktioner hittills
 
-- Tre app-kort som länkar till Ledger, Shoppinglistan och Utomlands.
+- Tre app-brickor som länkar till Ledger, Shoppinglistan och Utomlands.
 - Knappen **"Dela Familjeappar"** visar och döljer en QR-kod med länken, så att
   någon annan kan skanna den med sin iPhone och lägga appen på hemskärmen.
   QR-biblioteket laddas från jsdelivr när knappen trycks.
