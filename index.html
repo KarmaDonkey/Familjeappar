@@ -216,13 +216,18 @@
   }
   .gift-btn { margin: 0 0 12px; border: 0; background: #A92C39; color: #FFF6E2; }
   .gift[hidden] { display: none; }
-  .gift { margin-bottom: 16px; padding: 14px; border: 1px solid var(--pill-edge); border-radius: 26px; background: var(--paper-top); }
-  .gift img { display: block; width: 100%; height: auto; border-radius: 16px; }
+  .gift { position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: contain; background: var(--paper-top); }
+  .gift-pic { display: block; width: 100%; max-width: 520px; margin: 0 auto; height: 100vh; height: 100dvh; object-fit: cover; }
+  .gift-body { max-width: 520px; margin: 0 auto; padding: 8px 20px calc(env(safe-area-inset-bottom) + 32px); }
+  .gift-close, .gift-more { position: fixed; z-index: 21; border: 0; border-radius: 999px; background: rgba(7,16,43,.7); color: #FFF6E2; font: 600 15px "IBM Plex Sans", system-ui, sans-serif; padding: 10px 16px; cursor: pointer; }
+  .gift-close { top: calc(env(safe-area-inset-top) + 12px); right: 14px; }
+  .gift-more { top: calc(env(safe-area-inset-top) + 12px); left: 14px; white-space: nowrap; }
   .gift h2 { margin: 16px 0 6px; font-size: 20px; }
   .gift details { margin-top: 8px; padding: 12px; border: 1px solid var(--pill-edge); border-radius: 14px; }
   .gift summary { cursor: pointer; font-weight: 600; }
   .gift details p { margin: 8px 0 0; }
   .gift a { color: inherit; }
+  .gift-more[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -702,7 +707,10 @@
 
   <button type="button" class="pill gift-btn" id="giftBtn" aria-controls="gift" aria-expanded="false">🎁 Christmas Gift</button>
   <section class="gift" id="gift" hidden>
-    <img src="julkort.jpg" width="1800" height="2400" alt="God jul, min dotter. Det här är min familjegåva till oss. Två ryttare i en snöig skog.">
+    <button type="button" class="gift-close" id="giftClose">Stäng</button>
+    <img class="gift-pic" src="julkort.jpg" width="1800" height="3900" alt="God jul, min dotter. Det här är min familjegåva till oss. Två ryttare i en snöig skog.">
+    <button type="button" class="gift-more" id="giftMore">Planera ihop ↓</button>
+    <div class="gift-body">
     <div class="plan"><h2>Låt oss planera ihop</h2>
 <p>Vi väljer ridtur och datum tillsammans. Här är några förslag i Skåne.</p>
 <details><summary>Sparrarps Islandshästar, Hästveda</summary>
@@ -714,6 +722,7 @@
 <details><summary>Söderåsens Turridning, Ljungbyhed</summary>
 <p>Privat tur för två med egen guide på haflingerhästar i Söderåsens nationalpark. Turer finns även för nybörjare.</p>
 <p><a href="https://www.turridning.se/?p=9717" target="_blank" rel="noopener">turridning.se</a></p></details></div>
+  </div>
   </section>
 
   <div class="grid">
@@ -781,11 +790,17 @@
   (function () {
     var btn = document.getElementById('giftBtn');
     var box = document.getElementById('gift');
-    btn.addEventListener('click', function () {
-      box.hidden = !box.hidden;
-      btn.setAttribute('aria-expanded', String(!box.hidden));
-      btn.textContent = box.hidden ? '🎁 Christmas Gift' : 'Stäng julklappen';
-    });
+    var more = document.getElementById('giftMore');
+    function show(open) {
+      box.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) { box.scrollTop = 0; more.hidden = false; }
+    }
+    btn.addEventListener('click', function () { show(true); });
+    document.getElementById('giftClose').addEventListener('click', function () { show(false); btn.focus(); });
+    more.addEventListener('click', function () { box.querySelector('.gift-body').scrollIntoView({ behavior: 'smooth' }); });
+    box.addEventListener('scroll', function () { more.hidden = box.scrollTop > 80; });
   })();
 </script>
 </body>
