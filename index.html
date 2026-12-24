@@ -214,6 +214,15 @@
     .tile.wide .obj i { font-size: 88px; }
     .pill { margin-top: 16px; padding: 15px; }
   }
+  .gift-btn { margin: 0 0 12px; border: 0; background: #A92C39; color: #FFF6E2; }
+  .gift[hidden] { display: none; }
+  .gift { margin-bottom: 16px; padding: 14px; border: 1px solid var(--pill-edge); border-radius: 26px; background: var(--paper-top); }
+  .gift img { display: block; width: 100%; height: auto; border-radius: 16px; }
+  .gift h2 { margin: 16px 0 6px; font-size: 20px; }
+  .gift details { margin-top: 8px; padding: 12px; border: 1px solid var(--pill-edge); border-radius: 14px; }
+  .gift summary { cursor: pointer; font-weight: 600; }
+  .gift details p { margin: 8px 0 0; }
+  .gift a { color: inherit; }
 </style>
 </head>
 <body>
@@ -691,6 +700,22 @@
   <h1>Familjeappar</h1>
   <p class="lede">Välj vilken app du vill öppna.</p>
 
+  <button type="button" class="pill gift-btn" id="giftBtn" aria-controls="gift" aria-expanded="false">🎁 Christmas Gift</button>
+  <section class="gift" id="gift" hidden>
+    <img src="julkort.svg" width="900" height="1200" alt="God jul, min dotter. Det här är min familjegåva till oss. Två ryttare i en snöig skog.">
+    <div class="plan"><h2>Låt oss planera ihop</h2>
+<p>Vi väljer ridtur och datum tillsammans. Här är några förslag i Skåne.</p>
+<details><summary>Sparrarps Islandshästar, Hästveda</summary>
+<p>Uteritt på islandshäst. Vi frågar om en egen tur för oss två.</p>
+<p><a href="https://www.sparrarpislandshastar.com/turridning" target="_blank" rel="noopener">sparrarpislandshastar.com</a></p></details>
+<details><summary>Tostarp Bed ´n Ride, Ljungbyhed</summary>
+<p>Privat långritt för högst två, 3–3,5 timmar i sadeln. Bara för rutinerade ryttare från 15 år, som är trygga även i snabb galopp.</p>
+<p><a href="https://www.bednride.se/vara-turer/" target="_blank" rel="noopener">bednride.se</a></p></details>
+<details><summary>Söderåsens Turridning, Ljungbyhed</summary>
+<p>Privat tur för två med egen guide på haflingerhästar i Söderåsens nationalpark. Turer finns även för nybörjare.</p>
+<p><a href="https://www.turridning.se/?p=9717" target="_blank" rel="noopener">turridning.se</a></p></details></div>
+  </section>
+
   <div class="grid">
     <a class="tile" href="https://karmadonkey.github.io/Ledger/" style="--c: var(--ledger)">
       <div class="obj" aria-hidden="true"><i style="--r:-12deg">💰</i></div>
@@ -712,7 +737,7 @@
     <div class="share-qr-wrap" id="shareQrWrap"></div>
   </div>
 
-  <div class="version">Familjeappar v1.5</div>
+  <div class="version">Familjeappar v1.6</div>
 </div>
 
 <script>
@@ -751,6 +776,15 @@
       box.hidden = !opening;
       toggleBtn.textContent = opening ? 'Dölj QR-kod' : 'Dela Familjeappar';
       if (opening) drawQr();
+    });
+  })();
+  (function () {
+    var btn = document.getElementById('giftBtn');
+    var box = document.getElementById('gift');
+    btn.addEventListener('click', function () {
+      box.hidden = !box.hidden;
+      btn.setAttribute('aria-expanded', String(!box.hidden));
+      btn.textContent = box.hidden ? '🎁 Christmas Gift' : 'Stäng julklappen';
     });
   })();
 </script>
