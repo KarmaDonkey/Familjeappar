@@ -1,9 +1,9 @@
-var CACHE_NAME = 'familjeappar-v5';
+var CACHE_NAME = 'familjeappar-v6';
 var APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './julkort.svg',
+  './julkort.jpg',
   './icons/icon-32.png',
   './icons/icon-180.png',
   './icons/icon-192.png',
