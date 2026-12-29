@@ -6,17 +6,18 @@ Familjeappar, så kan den fortsätta där förra slutade.
 ## Vad det är
 
 Familjeappar är en startsida (PWA) för familjens appar, gjord så att min
-dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har tre kort:
+dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har fyra kort:
 
 - **Hushållsbudget** (Ledger): https://karmadonkey.github.io/Ledger/
 - **Shoppinglista**: https://karmadonkey.github.io/Shoppinglist/
 - **Utomlands** (Abroad): https://karmadonkey.github.io/Abroad/
+- **Headspace**: https://karmadonkey.github.io/Headspace/
 
 ## Var den finns
 
 - Repo: `KarmaDonkey/Familjeappar` (publikt), gren `main`.
 - Live: https://karmadonkey.github.io/Familjeappar/ via GitHub Pages.
-- Versionen står längst ner på sidan (v1.5 när den här filen senast uppdaterades).
+- Versionen står längst ner på sidan (v1.7 när den här filen senast uppdaterades).
 
 ## Filer
 
@@ -27,7 +28,8 @@ dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har tre kort
   glittrande ljusgata, dimmiga berg och en Buddha som mediterar på en sten.
   Mörkt tema visar samma scen i kvällsljus med månsken på vattnet.
   Apparna visas som enfärgade brickor med en stor emoji: Ledger guld (💰),
-  Shoppinglista rosa (🛒) och Utomlands blågrön (✈️, bred bricka).
+  Shoppinglista rosa (🛒), Utomlands blågrön (✈️) och Headspace lila (🧠),
+  två och två i ett rutnät. Klassen `wide` finns kvar för en bred bricka.
 - `manifest.json`: PWA med `scope: "./"`, så appen gäller bara sin egen mapp.
 - `sw.js`: service worker.
 - `icons/`: 32, 180, 192 och 512 px. Ikonen är en teckning av en flicka med katt.
@@ -35,11 +37,11 @@ dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har tre kort
 
 ## Funktioner hittills
 
-- Tre app-brickor som länkar till Ledger, Shoppinglistan och Utomlands.
+- Fyra app-brickor som länkar till Ledger, Shoppinglistan, Utomlands och Headspace.
 - Knappen **"Dela Familjeappar"** visar och döljer en QR-kod med länken, så att
   någon annan kan skanna den med sin iPhone och lägga appen på hemskärmen.
   QR-biblioteket laddas från jsdelivr när knappen trycks.
-- Ledger, Shoppinglistan och Utomlands har en länk tillbaka ("← Familjeappar") till
+- Ledger, Shoppinglistan, Utomlands och Headspace har en länk tillbaka ("← Familjeappar") till
   startsidan.
 
 ## Viktiga regler och saker att veta
@@ -63,3 +65,5 @@ dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har tre kort
 - **Utomlands**, repo `KarmaDonkey/Abroad`: viktiga uppgifter per land på resan
   (nödnummer, kontakter, anteckningar), med hjälparläge och PIN-skyddade
   privata uppgifter.
+- **Headspace**, repo `KarmaDonkey/Headspace`: anteckningar, att göra-listor och
+  larm, med synk i OneDrive och en delad familjemapp.
