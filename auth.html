@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Loggar in</title>
+<style>
+  body { margin: 0; padding: 30vh 24px 0; text-align: center; font: 17px/1.5 -apple-system, system-ui, sans-serif; background: #FCF6EE; color: #3B2A2A; }
+  a { color: inherit; }
+  @media (prefers-color-scheme: dark) { body { background: #1E1A2C; color: #F3E9DC; } }
+</style>
+</head>
+<body>
+<p id="msg">Loggar in …</p>
+<p id="home" hidden><a href="./">← Familjeappar</a></p>
+<script>
+/*
+  Shared sign-in return page for the family apps. Microsoft sends every app's
+  answer here, so only this address has to be registered in Azure.
+
+  The app starts the sign-in itself, with redirect_uri = this page and
+  state = "<app>.<random>". This page reads the app name, looks it up in APPS
+  and passes the answer on. Only the fixed list decides where it goes: no
+  address is ever taken from the URL. The app checks the full state and holds
+  the PKCE verifier, so a code is useless to anyone else.
+
+  The app must send this same redirect_uri when it exchanges the code.
+*/
+(function () {
+  var APPS = {
+    test: '/Familjeappar/auth-test.html',
+    pets: '/Pets/'
+  };
+  var PASS = ['code', 'state', 'error', 'error_description'];
+
+  var q = new URLSearchParams(location.search);
+  var app = String(q.get('state') || '').split('.')[0];
+  var known = Object.prototype.hasOwnProperty.call(APPS, app);
+  if (known && (q.get('code') || q.get('error'))) {
+    var out = new URLSearchParams();
+    PASS.forEach(function (k) { if (q.get(k)) out.set(k, q.get(k)); });
+    location.replace(APPS[app] + '?' + out.toString());
+    return;
+  }
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('msg').textContent = 'Inloggningen kunde inte skickas vidare. Gå tillbaka till appen och försök igen.';
+  document.getElementById('home').hidden = false;
+})();
+</script>
+</body>
+</html>

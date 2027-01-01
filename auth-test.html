@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Test av inloggning</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root { --bg: #FCF6EE; --card: #FFFFFF; --ink: #3B2A2A; --soft: #6E5A55; --line: #E6D8C8; --accent: #A84B2F; --on: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1E1A2C; --card: #2A2539; --ink: #F3E9DC; --soft: #BFB2B8; --line: #463E58; --accent: #E58B6C; --on: #1E1A2C; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.45 -apple-system, system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 32px); }
+  a { color: var(--accent); }
+  h1 { font-size: 24px; margin: 18px 0 6px; }
+  p { margin: 6px 0 14px; }
+  ol { padding-left: 22px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  button { display: block; width: 100%; min-height: 48px; margin: 0 0 10px; border: 1px solid var(--accent); border-radius: 12px; background: transparent; color: var(--accent); font: inherit; font-weight: 600; }
+  button.main { background: var(--accent); color: var(--on); }
+  .rows { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin: 16px 0; }
+  .row { padding: 11px 14px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row b { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
+  .note { font-size: 14px; color: var(--soft); }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← Familjeappar</a>
+  <h1>Test av inloggning</h1>
+  <ol>
+    <li>Öppna Hushållsbudget från sin bricka och gå tillbaka hit.</li>
+    <li>Tryck på Logga in.</li>
+    <li>Tryck sedan på Tyst inloggning.</li>
+    <li>Kopiera resultatet och klistra in det i chatten.</li>
+  </ol>
+  <button type="button" class="main" id="login">Logga in</button>
+  <button type="button" id="silent">Tyst inloggning</button>
+  <div class="rows" id="rows" aria-live="polite"></div>
+  <button type="button" id="copy">Kopiera resultatet</button>
+  <button type="button" id="clear">Rensa testet</button>
+  <p class="note">Testet ber bara om att få läsa ditt namn och din adress hos Microsoft. Det läser inga filer och sparar ingen inloggning. Adressen följer inte med när du kopierar resultatet.</p>
+  <p class="note">Test 1</p>
+</main>
+<script>
+(function () {
+  var CLIENT_ID = '1b6e7eb9-e971-42b4-bd83-ce92e4086666'; // public identifier, the same as in Abroad
+  var AUTHORITY = 'https://login.microsoftonline.com/consumers/oauth2/v2.0';
+  var REDIRECT = location.origin + '/Familjeappar/auth.html';
+  var SCOPE = 'User.Read';
+  var STORE = 'familjeappar.authtest.v1';
+  var SS = 'familjeappar.authtest.';
+  // Only whether a key exists is read, never what is in it.
+  var OTHER_APPS = { 'Ledger': /^ledger\./, 'Abroad': /^abroad\./, 'Shoppinglistan': /^shoppinglista-/ };
+
+  function $(id) { return document.getElementById(id); }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(res)); } catch (e) { /* ignore */ } }
+  var res = load();
+
+  function standalone() { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
+  function mode() { return standalone() ? 'hemskärmsapp' : 'webbläsare'; }
+  function b64url(bytes) { return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function random(n) { return b64url(crypto.getRandomValues(new Uint8Array(n))); }
+
+  async function start(kind) {
+    var verifier = random(48), state = 'test.' + random(18);
+    var hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    sessionStorage.setItem(SS + 'verifier', verifier);
+    sessionStorage.setItem(SS + 'state', state);
+    res.pending = { kind: kind, mode: mode() };
+    save();
+    var p = new URLSearchParams({
+      client_id: CLIENT_ID, response_type: 'code', response_mode: 'query', redirect_uri: REDIRECT, scope: SCOPE,
+      state: state, code_challenge: b64url(new Uint8Array(hash)), code_challenge_method: 'S256'
+    });
+    if (res.account) p.set('login_hint', res.account);
+    if (kind === 'silent') p.set('prompt', 'none');
+    location.assign(AUTHORITY + '/authorize?' + p.toString());
+  }
+
+  async function finish() {
+    var q = new URLSearchParams(location.search);
+    var code = q.get('code'), err = q.get('error'), state = q.get('state');
+    if (!code && !err) {
+      if (res.pending) { res[res.pending.kind] = 'Kom inte tillbaka från Microsoft (startade i ' + res.pending.mode + ')'; delete res.pending; save(); }
+      return;
+    }
+    history.replaceState(null, '', location.pathname);
+    var verifier = sessionStorage.getItem(SS + 'verifier'), expected = sessionStorage.getItem(SS + 'state');
+    sessionStorage.removeItem(SS + 'verifier'); sessionStorage.removeItem(SS + 'state');
+    var pending = res.pending || null, kind = pending ? pending.kind : 'login';
+    delete res.pending;
+    var trip = ' (' + (pending ? pending.mode : 'okänd start') + ' → ' + mode() + ')';
+    function done(text) { res[kind] = text + trip; save(); }
+
+    if (!expected || !verifier) return done('Kom tillbaka, men i ett annat fönster än testet startade i');
+    if (state !== expected) return done('Stoppad: svaret hörde inte till den här inloggningen');
+    if (err) return done('Microsoft svarade: ' + err + ((q.get('error_description') || '').match(/AADSTS\d+/) || [''])[0].replace(/^(?=.)/, ' '));
+    try {
+      var r = await fetch(AUTHORITY + '/token', {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ client_id: CLIENT_ID, scope: SCOPE, grant_type: 'authorization_code', code: code, redirect_uri: REDIRECT, code_verifier: verifier }).toString()
+      });
+      var t = await r.json();
+      if (!r.ok) return done('Koden godkändes inte: ' + (t.error || r.status));
+      var m = await fetch('https://graph.microsoft.com/v1.0/me', { headers: { Authorization: 'Bearer ' + t.access_token } });
+      if (!m.ok) return done('Inloggad, men kontot gick inte att läsa (' + m.status + ')');
+      var me = await m.json();
+      res.account = me.userPrincipalName || me.mail || '';
+      done('Fungerar');
+    } catch (e) { done('Ingen kontakt med Microsoft'); }
+  }
+
+  function otherApps() {
+    var keys = [];
+    try { keys = Object.keys(localStorage); } catch (e) { /* ignore */ }
+    var seen = Object.keys(OTHER_APPS).filter(function (n) { return keys.some(function (k) { return OTHER_APPS[n].test(k); }); });
+    return seen.length ? 'Ja: ' + seen.join(', ') : 'Nej, inga appar syns härifrån';
+  }
+  function rows() {
+    return [
+      ['Körs som', mode()],
+      ['Logga in', res.login || 'Inte provat'],
+      ['Tyst inloggning', res.silent || 'Inte provat'],
+      ['Delar lagring med andra appar', otherApps()]
+    ];
+  }
+  function render() {
+    $('rows').textContent = '';
+    rows().concat(res.account ? [['Konto', res.account]] : []).forEach(function (r) {
+      var d = document.createElement('div'), b = document.createElement('b');
+      d.className = 'row'; b.textContent = r[0];
+      d.appendChild(b); d.appendChild(document.createTextNode(r[1]));
+      $('rows').appendChild(d);
+    });
+  }
+
+  $('login').onclick = function () { start('login'); };
+  $('silent').onclick = function () { start('silent'); };
+  $('clear').onclick = function () { localStorage.removeItem(STORE); res = {}; render(); };
+  $('copy').onclick = function () {
+    var ios = (navigator.userAgent.match(/OS [\d_]+/) || [''])[0].replace(/_/g, '.');
+    var text = 'Inloggningstest 1 ' + ios + '\n' + rows().map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
+    navigator.clipboard.writeText(text).then(function () { $('copy').textContent = 'Kopierat'; }, function () { $('copy').textContent = 'Gick inte att kopiera, ta en skärmdump'; });
+  };
+  // iOS can restore the page from memory when you go back from another app.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { finish().then(render); } });
+  finish().then(render);
+})();
+</script>
+</body>
+</html>

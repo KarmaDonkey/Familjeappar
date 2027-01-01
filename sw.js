@@ -1,4 +1,4 @@
-var CACHE_NAME = 'familjeappar-v9';
+var CACHE_NAME = 'familjeappar-v10';
 var APP_SHELL = [
   './',
   './index.html',
@@ -31,6 +31,8 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
+  // Sign-in answers carry a one-time code in the address: never store them.
+  if (/\/auth(-test)?\.html$/.test(url.pathname)) return;
 
   e.respondWith(
     fetch(e.request).then(function (res) {

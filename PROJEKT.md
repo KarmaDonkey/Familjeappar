@@ -17,7 +17,7 @@ dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har fyra kor
 
 - Repo: `KarmaDonkey/Familjeappar` (publikt), gren `main`.
 - Live: https://karmadonkey.github.io/Familjeappar/ via GitHub Pages.
-- Versionen står längst ner på sidan (v1.7 när den här filen senast uppdaterades).
+- Versionen står längst ner på sidan (v1.8 när den här filen senast uppdaterades).
 
 ## Filer
 
@@ -32,6 +32,12 @@ dotter lätt hittar dem. Den läggs till på iPhonens hemskärm och har fyra kor
   två och två i ett rutnät. Klassen `wide` finns kvar för en bred bricka.
 - `manifest.json`: PWA med `scope: "./"`, så appen gäller bara sin egen mapp.
 - `sw.js`: service worker.
+- `auth.html`: gemensam retursida för Microsoft-inloggningen (v1.8, på prov). Nya
+  appar loggar in via den, så att bara en adress behöver finnas i Azure. Den
+  skickar bara vidare till apparna i listan `APPS` i filen. Ledger, Abroad och
+  Headspace använder den inte.
+- `auth-test.html`: testsida för `auth.html`. Öppnas genom att trycka på
+  versionsraden längst ner. Tas bort när testet är klart.
 - `icons/`: 32, 180, 192 och 512 px. Ikonen är en teckning av en flicka med katt.
 - `README.md`, `PROJEKT.md` (den här filen).
 
