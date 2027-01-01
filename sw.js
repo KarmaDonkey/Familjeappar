@@ -1,4 +1,4 @@
-var CACHE_NAME = 'familjeappar-v10';
+var CACHE_NAME = 'familjeappar-v11';
 var APP_SHELL = [
   './',
   './index.html',
@@ -15,10 +15,12 @@ self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE_NAME).then(function (cache) { return cache.addAll(APP_SHELL); }));
 });
 
+// The apps share one address and see each other's caches: remove only our own old ones,
+// so that the other apps keep working offline.
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE_NAME; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k.indexOf('familjeappar-') === 0 && k !== CACHE_NAME; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -32,7 +34,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
   // Sign-in answers carry a one-time code in the address: never store them.
-  if (/\/auth(-test)?\.html$/.test(url.pathname)) return;
+  if (/\/auth\.html$/.test(url.pathname)) return;
 
   e.respondWith(
     fetch(e.request).then(function (res) {
